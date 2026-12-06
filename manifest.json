@@ -1,0 +1,20 @@
+{
+"id": "./",
+"name": "拼字單字挑戰",
+"short_name": "拼字挑戰",
+"description": "高中關鍵字彙拼字練習 App",
+"start_url": "./index.html",
+"scope": "./",
+"display": "standalone",
+"orientation": "portrait",
+"background_color": "#0b0d14",
+"theme_color": "#0b0d14",
+"icons": [
+{
+"src": "icon-512.png",
+"sizes": "512x512",
+"type": "image/png",
+"purpose": "any"
+}
+]
+}
