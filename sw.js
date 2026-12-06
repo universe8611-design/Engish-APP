@@ -1,9 +1,9 @@
-const CACHE_NAME = "vocab-spell-v1";
+const CACHE_NAME = "vocab-spell-v2";
 const ASSETS = [
 "./",
 "./index.html",
 "./manifest.json",
-"./icon-512.png"
+"./icon.svg"
 ];
 ​self.addEventListener("install", (e) => {
 e.waitUntil(
