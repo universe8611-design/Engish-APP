@@ -1,0 +1,1052 @@
+```html
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+  <meta name="theme-color" content="#0b0d14" />
+  <meta name="mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <link rel="manifest" href="manifest.json" />
+  <link rel="icon" type="image/svg+xml" href="icon.svg" />
+  <link rel="apple-touch-icon" href="icon.svg" />
+  <title>拼字單字挑戰</title>
+  <style>
+    :root { --bg:#0b0d14; --card:#131622; --surf:#1b2032; --line:#2a314a; --txt:#f8fafc; --mut:#94a3b8; --red:#fb7185; --rbg:rgba(251,113,133,.14); --pur:#c084fc; --pbg:rgba(192,132,252,.14); --pln:rgba(192,132,252,.45); --grn:#34d399; --amb:#fbbf24; --err:#f43f5e; }
+    body.light { --bg:#f1f5f9; --card:#fff; --surf:#f8fafc; --line:#cbd5e1; --txt:#0f172a; --mut:#64748b; --red:#e11d48; --rbg:rgba(225,29,72,.08); --pur:#7e22ce; --pbg:#faf5ff; --pln:#d8b4fe; --grn:#16a34a; --amb:#d97706; --err:#e11d48; }
+    * { box-sizing:border-box; margin:0; padding:0; -webkit-tap-highlight-color:transparent; }
+    html, body { touch-action:manipulation; }
+    body { font-family:-apple-system,BlinkMacSystemFont,"Segoe UI","Noto Sans TC",sans-serif; background:var(--bg); color:var(--txt); min-height:100vh; min-height:100dvh; display:flex; justify-content:center; align-items:center; padding:calc(12px + env(safe-area-inset-top)) calc(12px + env(safe-area-inset-right)) calc(12px + env(safe-area-inset-bottom)) calc(12px + env(safe-area-inset-left)); }
+    button { user-select:none; -webkit-user-select:none; }
+    .app { width:100%; max-width:520px; min-height:86vh; background:var(--card); border:1px solid var(--line); border-radius:24px; display:flex; flex-direction:column; overflow:hidden; box-shadow:0 20px 50px rgba(0,0,0,.28); }
+    .hd { display:flex; justify-content:space-between; align-items:center; padding:14px 16px; border-bottom:1px solid var(--line); gap:8px; }
+    .badge { background:linear-gradient(135deg,#f43f5e,#a855f7); color:#fff; border-radius:999px; padding:7px 14px; font-size:14px; font-weight:800; white-space:nowrap; }
+    .hr { display:flex; align-items:center; gap:8px; }
+    .bmgr { height:36px; padding:0 12px; border-radius:12px; border:1.5px solid var(--pln); background:var(--pbg); color:var(--pur); font-size:13px; font-weight:800; cursor:pointer; transition:transform .12s; }
+    .bmgr:active, .bico:active, .tile:active, .tool:active, .bp:active, .bs:active, .bsm:active { transform:scale(.95); }
+    .bico { width:36px; height:36px; border-radius:12px; border:1px solid var(--line); background:var(--surf); color:var(--txt); font-size:16px; cursor:pointer; display:inline-flex; align-items:center; justify-content:center; }
+    .sc { text-align:right; line-height:1.1; min-width:44px; } .sc small { font-size:11px; color:var(--mut); display:block; } .sc strong { font-size:20px; color:var(--grn); }
+    .bar { height:5px; background:var(--surf); } .bfill { height:100%; width:0%; background:linear-gradient(90deg,var(--red),var(--pur)); transition:width .3s; }
+    .main { flex:1; padding:16px; display:flex; flex-direction:column; justify-content:space-between; gap:14px; }
+    .qbox { flex:1; display:flex; flex-direction:column; justify-content:space-between; gap:14px; }
+    .ans { display:flex; justify-content:space-between; align-items:center; gap:8px; min-height:44px; padding:10px 14px; border-radius:14px; background:var(--surf); border:1px dashed var(--line); font-weight:700; color:var(--mut); font-size:14px; }
+    .ans.ok { border:1.5px solid var(--grn); background:rgba(52,211,153,.14); color:var(--grn); font-size:16px; }
+    .ans.err { border:1.5px solid var(--err); background:rgba(244,63,94,.14); color:var(--err); font-size:16px; }
+    .strk { background:rgba(251,191,36,.18); color:var(--amb); font-size:12px; padding:3px 10px; border-radius:999px; white-space:nowrap; }
+    .stg { border:2px solid var(--red); background:var(--rbg); border-radius:22px; padding:20px 10px 14px; display:flex; flex-direction:column; align-items:center; }
+    .slots { display:flex; flex-wrap:wrap; justify-content:center; gap:8px; }
+    .slots.sm { gap:6px; }
+    .slots.xs { gap:5px; }
+    .slot { width:46px; height:56px; border-radius:14px; font-size:28px; font-weight:800; display:flex; align-items:center; justify-content:center; border:2px solid transparent; transition:transform .12s, background .15s; }
+    .slots.sm .slot { width:34px; height:44px; font-size:20px; border-radius:10px; }
+    .slots.xs .slot { width:27px; height:36px; font-size:16px; border-radius:8px; }
+    .slot.fix { background:var(--card); border-color:var(--line); color:var(--red); }
+    .slot.blk { background:var(--surf); border:2px dashed var(--red); color:var(--mut); }
+    .slot.blk.act { border-style:solid; box-shadow:0 0 0 4px rgba(251,113,133,.25); }
+    .slot.fil { background:var(--red); color:#fff; cursor:pointer; }
+    .slot.hnt { background:rgba(251,191,36,.2); border-color:var(--amb); color:var(--amb); }
+    .slot.ok { background:var(--grn); color:#fff; }
+    .slot.err { background:var(--err); color:#fff; }
+    .spc { width:12px; }
+    .msg { margin-top:10px; font-size:13px; font-weight:700; color:var(--mut); text-align:center; min-height:20px; }
+    .msg.ok { color:var(--grn); } .msg.err { color:var(--err); } .msg.hnt { color:var(--amb); }
+    .hbox { background:var(--pbg); border:2px solid var(--pln); border-radius:18px; padding:12px; display:flex; flex-direction:column; gap:10px; }
+    .hrow { display:flex; gap:8px; }
+    .bhnt { flex:1; background:linear-gradient(135deg,#9333ea,#c026d3); color:#fff; border:none; border-radius:12px; padding:11px; font-size:15px; font-weight:800; cursor:pointer; }
+    .bspk { background:var(--card); color:var(--pur); border:1.5px solid var(--pln); border-radius:12px; padding:10px 14px; font-size:14px; font-weight:700; cursor:pointer; }
+    .htxt { display:none; text-align:center; padding-top:8px; font-size:19px; font-weight:800; color:var(--pur); border-top:1px dashed var(--pln); line-height:1.4; }
+    .htxt.show { display:block; }
+    .tiles { display:flex; flex-wrap:wrap; justify-content:center; gap:9px; min-height:52px; }
+    .tile { width:48px; height:48px; border-radius:14px; background:var(--surf); border:2px solid var(--line); border-bottom-width:4px; color:var(--txt); font-size:22px; font-weight:800; cursor:pointer; transition:transform .1s, opacity .15s; }
+    .tile.used { opacity:.25; transform:scale(.9); border-bottom-width:2px; cursor:default; }
+    .tools, .stats { display:grid; grid-template-columns:repeat(3,1fr); gap:8px; }
+    .tool { padding:10px 6px; border-radius:12px; border:1px solid var(--line); background:var(--surf); color:var(--txt); font-size:13px; font-weight:700; cursor:pointer; }
+    .res { display:none; flex:1; flex-direction:column; justify-content:center; gap:14px; text-align:center; }
+    .res.show { display:flex; }
+    .stat { background:var(--surf); border:1px solid var(--line); border-radius:14px; padding:10px; }
+    .stat b { font-size:22px; color:var(--grn); display:block; } .stat b.err { color:var(--err); } .stat small { font-size:12px; color:var(--mut); }
+    .mlist { background:var(--surf); border:1px solid var(--line); border-radius:14px; padding:8px 12px; max-height:190px; overflow-y:auto; text-align:left; }
+    .mrow { display:flex; justify-content:space-between; gap:10px; padding:7px 2px; border-bottom:1px solid var(--line); cursor:pointer; font-size:14px; }
+    .mrow:last-child { border-bottom:none; }
+    .bp { width:100%; border:none; border-radius:14px; padding:12px; font-size:15px; font-weight:800; color:#fff; background:linear-gradient(135deg,#f43f5e,#9333ea); cursor:pointer; }
+    .bs { width:100%; border:1px solid var(--line); border-radius:14px; padding:11px; font-size:14px; font-weight:700; color:var(--txt); background:var(--surf); cursor:pointer; }
+    .ft { display:flex; flex-wrap:wrap; justify-content:space-between; align-items:center; padding-top:10px; border-top:1px solid var(--line); font-size:13px; color:var(--mut); gap:6px; }
+    .ft-btns { display:flex; flex-wrap:wrap; gap:6px; }
+    .bsm { background:var(--surf); color:var(--txt); border:1px solid var(--line); border-radius:10px; padding:7px 10px; font-size:12px; font-weight:700; cursor:pointer; }
+    .mbg { position:fixed; inset:0; background:rgba(2,6,23,.72); display:none; justify-content:center; align-items:flex-end; z-index:60; }
+    .mbg.show { display:flex; }
+    .mdl { width:100%; max-width:500px; max-height:88vh; background:var(--card); border:1px solid var(--line); border-radius:22px 22px 0 0; display:flex; flex-direction:column; overflow:hidden; }
+    .mhd { padding:14px 16px; border-bottom:1px solid var(--line); display:flex; justify-content:space-between; align-items:center; }
+    .tabs { display:grid; grid-template-columns:repeat(3,1fr); gap:6px; padding:8px 16px; background:var(--surf); border-bottom:1px solid var(--line); }
+    .tab { padding:8px; border-radius:10px; border:none; background:transparent; color:var(--mut); font-size:13px; font-weight:700; cursor:pointer; }
+    .tab.act { background:linear-gradient(135deg,#f43f5e,#9333ea); color:#fff; }
+    .mbd { padding:14px 16px; overflow-y:auto; flex:1; display:flex; flex-direction:column; gap:10px; }
+    .pnl { display:none; flex-direction:column; gap:10px; } .pnl.act { display:flex; }
+    .r2 { display:grid; grid-template-columns:1fr 1fr; gap:8px; }
+    .inp, .ara { width:100%; background:var(--surf); border:1.5px solid var(--line); border-radius:12px; padding:10px; font-size:14px; color:var(--txt); outline:none; font-family:inherit; }
+    .inp:focus, .ara:focus { border-color:var(--pur); }
+    .wls { display:flex; flex-direction:column; gap:8px; max-height:220px; overflow-y:auto; }
+    .wi { display:flex; justify-content:space-between; align-items:center; gap:8px; background:var(--surf); border:1px solid var(--line); border-radius:12px; padding:8px 12px; font-size:14px; }
+    .wi-txt { display:flex; flex-direction:column; gap:2px; min-width:0; }
+    .wi-txt strong { color:var(--txt); word-break:break-all; }
+    .wi-txt small { color:var(--mut); font-size:12px; }
+    .wi button { flex-shrink:0; border:none; background:rgba(244,63,94,.15); color:var(--err); border-radius:8px; width:30px; height:30px; cursor:pointer; font-weight:700; }
+    .mft { padding:12px 16px; border-top:1px solid var(--line); background:var(--surf); }
+    .tst { position:fixed; bottom:20px; left:50%; transform:translateX(-50%); background:#0f172a; color:#fff; padding:9px 18px; border-radius:999px; font-size:13px; font-weight:700; opacity:0; pointer-events:none; transition:.25s; z-index:90; box-shadow:0 8px 20px rgba(0,0,0,.35); }
+    .tst.show { opacity:1; }
+  </style>
+</head>
+<body>
+  <div class="app">
+    <header class="hd">
+      <div class="badge">拼字單字挑戰</div>
+      <div class="hr">
+        <button id="openMgr" class="bmgr" type="button">✏️ 填單字</button>
+        <button id="themeBtn" class="bico" type="button" title="切換深淺主題">☀️</button>
+        <div class="sc"><small>Score</small><strong id="scoreEl">0</strong></div>
+      </div>
+    </header>
+    <div class="bar"><div id="barEl" class="bfill"></div></div>
+
+    <main class="main">
+      <div id="quizBox" class="qbox">
+        <div id="ansBar" class="ans"><span id="ansText">🔒 Ans：不顯示</span><span id="streakEl"></span></div>
+        <section class="stg">
+          <div id="slotsEl" class="slots"></div>
+          <div id="msgEl" class="msg">點下方字母或用鍵盤拼出單字！</div>
+        </section>
+        <section class="hbox">
+          <div class="hrow">
+            <button id="hintBtn" class="bhnt" type="button">💡 點擊顯示提示</button>
+            <button id="speakBtn" class="bspk" type="button">🔊 聽發音</button>
+          </div>
+          <div id="hintText" class="htxt">提示：跪下</div>
+        </section>
+        <section id="tilesEl" class="tiles"></section>
+        <section class="tools">
+          <button id="backBtn" class="tool" type="button">⌫ 退一格</button>
+          <button id="letterBtn" class="tool" type="button" style="color:var(--amb)">✨ 提示字母</button>
+          <button id="giveUpBtn" class="tool" type="button" style="color:var(--red)">👀 看答案</button>
+        </section>
+      </div>
+
+      <div id="resultBox" class="res">
+        <h2 style="font-size:26px;color:var(--grn)">🎉 挑戰完成！</h2>
+        <div class="stats">
+          <div class="stat"><b id="rScore">0</b><small>總得分</small></div>
+          <div class="stat"><b id="rAcc">100%</b><small>正確率</small></div>
+          <div class="stat"><b id="rErr" class="err">0</b><small>答錯</small></div>
+        </div>
+        <div id="errList"></div>
+        <button id="retryErrBtn" class="bp" type="button" style="display:none">🔥 只重考答錯的單字</button>
+        <button id="replayBtn" class="bs" type="button">🔄 全部重新挑戰</button>
+      </div>
+
+      <footer class="ft">
+        <div>剩餘：<strong id="remainEl">0</strong> 題</div>
+        <div class="ft-btns">
+          <button id="limitBtn" class="bsm" type="button">題數：全部</button>
+          <button id="autoHintBtn" class="bsm" type="button">提示：按了才顯示</button>
+          <button id="restartBtn" class="bsm" type="button">重新開始</button>
+        </div>
+      </footer>
+    </main>
+  </div>
+
+  <div id="mgrModal" class="mbg">
+    <div class="mdl">
+      <div class="mhd"><strong>✏️ 我的單字輸入系統</strong><button id="closeMgr" class="bico" type="button">✕</button></div>
+      <div class="tabs">
+        <button class="tab act" data-tab="single" type="button">單筆輸入</button>
+        <button class="tab" data-tab="batch" type="button">批次貼上</button>
+        <button class="tab" data-tab="backup" type="button">備份 / 重設</button>
+      </div>
+      <div class="mbd">
+        <div id="p-single" class="pnl act">
+          <form id="addForm" style="display:flex;flex-direction:column;gap:8px">
+            <div class="r2">
+              <input id="inEn" class="inp" placeholder="英文（如 kneel）" autocapitalize="none" autocorrect="off" spellcheck="false" required />
+              <input id="inZh" class="inp" placeholder="中文提示（如 跪下）" required />
+            </div>
+            <input id="inMask" class="inp" placeholder="自訂挖空（選填，如 k_e_l）" autocapitalize="none" autocorrect="off" spellcheck="false" />
+            <button class="bp" type="submit">＋ 加入這個單字</button>
+          </form>
+          <input id="searchInp" class="inp" placeholder="🔍 搜尋單字或中文..." />
+          <div style="display:flex;justify-content:space-between;align-items:center;font-size:13px;color:var(--mut)">
+            <span>共 <strong id="cntEl" style="color:var(--grn)">0</strong> 個單字</span>
+            <button id="clearBtn" type="button" style="border:none;background:none;color:var(--err);font-weight:700;cursor:pointer">清空全部</button>
+          </div>
+          <div id="wordList" class="wls"></div>
+        </div>
+        <div id="p-batch" class="pnl">
+          <div style="font-size:12px;color:var(--mut)">每行一個單字，用逗號或等號分開（第三欄可填挖空）：</div>
+          <textarea id="batchTxt" class="ara" rows="6" placeholder="kneel, 跪下, k_e_l&#10;airport, 機場"></textarea>
+          <div class="r2">
+            <button id="batchAdd" class="bp" type="button">＋ 加到清單</button>
+            <button id="batchRep" class="bs" type="button">覆蓋清單</button>
+          </div>
+        </div>
+        <div id="p-backup" class="pnl">
+          <button id="copyBtn" class="bp" type="button">📋 產生並複製 MY_WORDS</button>
+          <textarea id="exportBox" class="ara" rows="5" readonly placeholder="按上方按鈕會顯示你的單字資料"></textarea>
+          <button id="resetBtn" class="bs" type="button" style="color:var(--err)">🔄 還原內建 710 個印刷單字</button>
+        </div>
+      </div>
+      <div class="mft"><button id="doneMgr" class="bp" type="button">✅ 完成並開始測驗</button></div>
+    </div>
+  </div>
+  <div id="toastEl" class="tst"></div>
+
+  <script>
+    const MY_WORDS = [
+      { en: "abandon", zh: "放棄；放縱" }, { en: "abroad", zh: "在（到）國外" }, { en: "absence", zh: "缺席；缺少" }, { en: "absent", zh: "缺席的" },
+      { en: "absolute", zh: "絕對的；完全的" }, { en: "absolutely", zh: "絕對地；完全地" }, { en: "absorb", zh: "吸收；理解" }, { en: "abundant", zh: "豐富的；很多的" },
+      { en: "abuse", zh: "濫用；虐待" }, { en: "academic", zh: "學術的；學院的；學業的" }, { en: "academy", zh: "學院" }, { en: "accept", zh: "接受" },
+      { en: "acceptable", zh: "可接受的" }, { en: "access", zh: "接近；使用權；途徑" }, { en: "accident", zh: "意外；事故" }, { en: "accidentally", zh: "不小心地；意外地" },
+      { en: "accommodate", zh: "容納" }, { en: "accompany", zh: "陪伴；陪同" }, { en: "accomplish", zh: "完成" }, { en: "accomplishment", zh: "才藝；成就" },
+      { en: "account", zh: "帳戶；描述；認為；解釋" }, { en: "accurate", zh: "準確的" }, { en: "accuse", zh: "指控；控告；歸咎於…" }, { en: "accustomed", zh: "習慣的；習慣於…" },
+      { en: "achieve", zh: "達到；完成" }, { en: "achievement", zh: "成就" }, { en: "acknowledge", zh: "承認" }, { en: "acquaint", zh: "使認識；熟悉" },
+      { en: "acquaintance", zh: "認識的人；熟人" }, { en: "acquire", zh: "獲得" }, { en: "action", zh: "行動；作用" }, { en: "active", zh: "活躍的；積極的" },
+      { en: "actually", zh: "事實上" }, { en: "acute", zh: "敏銳的；急性的" }, { en: "adapt", zh: "使適應；熟悉" }, { en: "add", zh: "增加" },
+      { en: "addition", zh: "增加；附加；加法" }, { en: "additional", zh: "附加的" }, { en: "adequate", zh: "足夠的" }, { en: "admire", zh: "欽佩；欣賞；崇拜" },
+      { en: "admirable", zh: "值得讚賞的；令人欽佩的" }, { en: "admiration", zh: "欽佩；讚美" }, { en: "admission", zh: "入場費；承認" }, { en: "admit", zh: "承認" },
+      { en: "adolescent", zh: "青春期的；青少年" }, { en: "adopt", zh: "採用；領養；採取" }, { en: "adult", zh: "成年人" }, { en: "advance", zh: "前進；進展；推進" },
+      { en: "advanced", zh: "先進的；高等的；高深的" }, { en: "advantage", zh: "優點；優勢" }, { en: "adventure", zh: "冒險" }, { en: "advertise", zh: "登廣告；為…做廣告" },
+      { en: "advertisement", zh: "廣告" }, { en: "advice", zh: "勸告；消息" }, { en: "advise", zh: "勸告；忠告；通知" }, { en: "affair", zh: "事情；事件；婚外情" },
+      { en: "affect", zh: "影響；使感動" }, { en: "affection", zh: "愛情；感情" }, { en: "afford", zh: "負擔得起" }, { en: "aggressive", zh: "積極的；有攻擊性的；好鬥的" },
+      { en: "agree", zh: "同意" }, { en: "agreement", zh: "同意" }, { en: "agriculture", zh: "農業" }, { en: "alive", zh: "活的；有活力的" },
+      { en: "alternative", zh: "二擇一的；替代的" }, { en: "amazing", zh: "令人驚訝的；驚人的" }, { en: "ambition", zh: "抱負；志向；野心" }, { en: "ambitious", zh: "野心勃勃的" },
+      { en: "amuse", zh: "給…提供娛樂" }, { en: "amusement", zh: "娛樂" }, { en: "ancient", zh: "古代的" }, { en: "anniversary", zh: "週年紀念日" },
+      { en: "announce", zh: "宣佈" }, { en: "annoy", zh: "使惱怒" }, { en: "anticipate", zh: "預期" }, { en: "anxiety", zh: "焦慮" },
+      { en: "anxious", zh: "焦慮的" }, { en: "apologize", zh: "道歉" }, { en: "apology", zh: "道歉" }, { en: "apparent", zh: "明顯的" },
+      { en: "apparently", zh: "明顯地" }, { en: "appeal", zh: "吸引；呼籲；訴諸於…" }, { en: "appear", zh: "出現；顯露" }, { en: "appearance", zh: "外表；顯露；出現" },
+      { en: "appetite", zh: "食慾；胃口" }, { en: "applicant", zh: "申請人" }, { en: "application", zh: "申請；申請表；應用" }, { en: "apply", zh: "申請；應用" },
+      { en: "appoint", zh: "指派；任命" }, { en: "appointment", zh: "約會；約定" }, { en: "appreciate", zh: "欣賞；感激" }, { en: "appreciation", zh: "感激；欣賞" },
+      { en: "approach", zh: "接近；著手處理" }, { en: "approve", zh: "贊成；同意；認可" }, { en: "architect", zh: "建築師；設計師" }, { en: "architecture", zh: "建築（學）" },
+      { en: "area", zh: "地區；區域；範圍" }, { en: "argue", zh: "爭論" }, { en: "arrange", zh: "安排" }, { en: "arrangement", zh: "安排" },
+      { en: "arrogant", zh: "傲慢的；自大的" }, { en: "article", zh: "文章；冠詞" }, { en: "artificial", zh: "人造的" }, { en: "artist", zh: "藝術家" },
+      { en: "artistic", zh: "藝術的" }, { en: "ashamed", zh: "感到羞恥的；慚愧的" }, { en: "aspect", zh: "方面；觀點" }, { en: "assemble", zh: "集合；裝配" },
+      { en: "assign", zh: "指派；指定；分配" }, { en: "assignment", zh: "作業" }, { en: "assist", zh: "幫助" }, { en: "assistance", zh: "幫助" },
+      { en: "assistant", zh: "助理；助手" }, { en: "associate", zh: "聯想；關聯；夥伴" }, { en: "association", zh: "聯想；合作；協會" }, { en: "assume", zh: "認為；假設；假裝；負擔" },
+      { en: "assure", zh: "保證；確信" }, { en: "astonish", zh: "使驚訝" }, { en: "atmosphere", zh: "氣氛；大氣層" }, { en: "attach", zh: "附加；裝上" },
+      { en: "attack", zh: "攻擊" }, { en: "attain", zh: "達到；獲得" }, { en: "attempt", zh: "嘗試；企圖" }, { en: "attend", zh: "參加" },
+      { en: "attendance", zh: "參加" }, { en: "attention", zh: "注意力" }, { en: "attitude", zh: "態度" }, { en: "attract", zh: "吸引；引誘" },
+      { en: "attractive", zh: "吸引人的；有吸引力的" }, { en: "audience", zh: "觀眾；聽眾" }, { en: "auditorium", zh: "（大）禮堂" }, { en: "author", zh: "作者" },
+      { en: "authority", zh: "權威；權力；當局" }, { en: "autobiography", zh: "自傳" }, { en: "automatic", zh: "自動的" }, { en: "automobile", zh: "汽車" },
+      { en: "available", zh: "可獲得的" }, { en: "average", zh: "平均；平均的" }, { en: "avoid", zh: "避免；躲開" }, { en: "award", zh: "頒發；授予；獎品" },
+      { en: "aware", zh: "意識到的" }, { en: "awful", zh: "可怕的；糟透的" }, { en: "awfully", zh: "十分地；極為" },
+      { en: "balance", zh: "平衡" }, { en: "ban", zh: "禁止" }, { en: "bankrupt", zh: "破產的；破產者；破產" }, { en: "bare", zh: "赤裸的；不加掩飾的" },
+      { en: "barely", zh: "僅僅；勉強地；幾乎不" }, { en: "base", zh: "基礎" }, { en: "basic", zh: "基本的" }, { en: "basically", zh: "基本上" },
+      { en: "basis", zh: "基礎" }, { en: "behave", zh: "行為舉止；表現" }, { en: "behavior", zh: "行為" }, { en: "beneficial", zh: "有益的" },
+      { en: "benefit", zh: "利益；好處；有益於…" }, { en: "betray", zh: "出賣；背叛；洩露" }, { en: "biography", zh: "傳記" }, { en: "bitter", zh: "苦的；痛苦的" },
+      { en: "bitterness", zh: "苦味；悲痛" }, { en: "blame", zh: "責備；歸咎於…" }, { en: "bleed", zh: "流血" }, { en: "block", zh: "街區；塊；障礙物；堵住" },
+      { en: "blood", zh: "血（液）" }, { en: "boast", zh: "自誇；誇耀" }, { en: "bother", zh: "困擾；打擾；煩惱" }, { en: "brain", zh: "腦袋；智力" },
+      { en: "branch", zh: "樹枝；分支" }, { en: "breathless", zh: "喘氣的" }, { en: "breed", zh: "繁衍；滋生；生育" }, { en: "brilliant", zh: "燦爛的；光輝的；傑出的" },
+      { en: "broad", zh: "寬（廣）的；概括的" }, { en: "broadcast", zh: "廣播；播放" }, { en: "budget", zh: "預算" }, { en: "burden", zh: "負擔；加負擔於…" },
+      { en: "bury", zh: "埋葬" }, { en: "business", zh: "商業；交易" },
+      { en: "calculate", zh: "計算" }, { en: "calm", zh: "冷靜的；鎮靜的；使冷靜" }, { en: "campaign", zh: "活動；競選" }, { en: "campus", zh: "（大學的）校園" },
+      { en: "cancel", zh: "取消" }, { en: "candidate", zh: "候選人" }, { en: "capable", zh: "能幹的；有能力的" }, { en: "capacity", zh: "容量；能力" },
+      { en: "capital", zh: "首都；資金；主要的" }, { en: "career", zh: "職業" }, { en: "cause", zh: "原因；導致" }, { en: "caution", zh: "謹慎" },
+      { en: "cautious", zh: "謹慎的；小心的" }, { en: "cease", zh: "停止" }, { en: "celebrate", zh: "慶祝" }, { en: "center", zh: "中心；核心；使集中" },
+      { en: "central", zh: "中央的；核心的" }, { en: "century", zh: "世紀" }, { en: "ceremony", zh: "典禮；儀式" }, { en: "certain", zh: "確定的；確實的" },
+      { en: "certificate", zh: "證書" }, { en: "challenge", zh: "挑戰" }, { en: "challenging", zh: "挑戰性的" }, { en: "champion", zh: "冠軍；優勝" },
+      { en: "character", zh: "人格；特質；字" }, { en: "characteristic", zh: "特性；特有的" }, { en: "characterize", zh: "…的特性" }, { en: "charge", zh: "收費；控告" },
+      { en: "charitable", zh: "慈善的；仁慈的" }, { en: "charity", zh: "慈善機構（團體）" }, { en: "charming", zh: "迷人的；有魅力的；吸引人的" }, { en: "chase", zh: "追逐" },
+      { en: "check", zh: "檢查；支票" }, { en: "cheer", zh: "歡呼；激勵" }, { en: "cheerful", zh: "愉快的；興高采烈的" }, { en: "cherish", zh: "珍惜" },
+      { en: "choke", zh: "使窒息；窒息；阻塞" }, { en: "circle", zh: "圓圈；繞行" }, { en: "circulate", zh: "循環；流通" }, { en: "circumstance", zh: "情況；詳情；環境" },
+      { en: "citizen", zh: "公民；市民" }, { en: "claim", zh: "要求；聲稱" }, { en: "classify", zh: "分類" }, { en: "climax", zh: "高潮" },
+      { en: "clumsy", zh: "笨拙的" }, { en: "coincidence", zh: "巧合" }, { en: "collapse", zh: "倒塌；瓦解" }, { en: "collect", zh: "收集（藏）" },
+      { en: "collection", zh: "收藏（品）" }, { en: "column", zh: "（專）欄；圓柱" }, { en: "combination", zh: "結合；聯合（體）" }, { en: "combine", zh: "結合" },
+      { en: "comedy", zh: "喜劇" }, { en: "comfort", zh: "舒適；安慰" }, { en: "comfortable", zh: "舒適的" }, { en: "comment", zh: "評論" },
+      { en: "commercial", zh: "商業的；商業廣告" }, { en: "commit", zh: "犯（罪）；託付給" }, { en: "committee", zh: "委員會" }, { en: "common", zh: "常見的；一般的；常見的事物" },
+      { en: "communicate", zh: "溝通；聯絡" }, { en: "communication", zh: "溝通；訊息" }, { en: "community", zh: "社區；共同體" }, { en: "companion", zh: "同伴；伴侶" },
+      { en: "company", zh: "公司；同伴" }, { en: "compare", zh: "比較" }, { en: "comparison", zh: "比較；對照" }, { en: "compassion", zh: "同情心；憐憫心" },
+      { en: "compensate", zh: "補償；賠償" }, { en: "compete", zh: "競爭；比賽" }, { en: "competition", zh: "競爭；競賽" }, { en: "competitive", zh: "競爭的" },
+      { en: "competent", zh: "能幹的" }, { en: "complain", zh: "抱怨" }, { en: "complaint", zh: "抱怨" }, { en: "complete", zh: "完整的；完成" },
+      { en: "complicated", zh: "複雜的" }, { en: "compliment", zh: "稱讚；讚賞" }, { en: "compose", zh: "組成；作曲" }, { en: "composer", zh: "作曲家；創作者" },
+      { en: "composition", zh: "作文；合成物" }, { en: "compromise", zh: "妥協（方案）" }, { en: "compulsory", zh: "強迫的" }, { en: "conceal", zh: "隱藏" },
+      { en: "concentrate", zh: "專心" }, { en: "concentration", zh: "專心；集中" }, { en: "concept", zh: "觀念" }, { en: "concern", zh: "關心；涉及" },
+      { en: "conclude", zh: "下結論；結束；決定" }, { en: "conclusion", zh: "結論；推論" }, { en: "condition", zh: "情況；決定" }, { en: "conduct", zh: "進行；指導；行為" },
+      { en: "conference", zh: "會議" }, { en: "confidence", zh: "（自）信心" }, { en: "confident", zh: "有自信的；自信" }, { en: "confirm", zh: "證實" },
+      { en: "conflict", zh: "衝突" }, { en: "confuse", zh: "使困惑；把…弄糊塗" }, { en: "congratulate", zh: "祝賀；恭喜" }, { en: "congratulations", zh: "恭喜" },
+      { en: "connect", zh: "連接" }, { en: "connection", zh: "連結；關聯" }, { en: "conquer", zh: "征服；戰勝" }, { en: "conscience", zh: "良心" },
+      { en: "conscientious", zh: "有良心的" }, { en: "conscious", zh: "有意識的；清醒的" }, { en: "consciousness", zh: "意識；察覺" }, { en: "consent", zh: "同意" },
+      { en: "consequence", zh: "結果；重要性" }, { en: "consequently", zh: "因此" }, { en: "conserve", zh: "保存" }, { en: "consider", zh: "認為；考慮" },
+      { en: "considerable", zh: "值得考慮的" }, { en: "considerate", zh: "體貼的；為人著想的" }, { en: "consist", zh: "由…組成" }, { en: "console", zh: "安慰" },
+      { en: "constant", zh: "不斷的；持續的" }, { en: "constantly", zh: "不斷地" }, { en: "constitute", zh: "構成；制定" }, { en: "constitution", zh: "憲法；法規" },
+      { en: "construct", zh: "建造" }, { en: "construction", zh: "建設；建造物" }, { en: "constructive", zh: "建設性的" }, { en: "consult", zh: "商量；請教" },
+      { en: "consume", zh: "消耗；花費" }, { en: "consumption", zh: "消耗；消費" }, { en: "contact", zh: "接觸；聯繫" }, { en: "contain", zh: "包含" },
+      { en: "content", zh: "內容；滿意；滿足的；使滿足" }, { en: "contest", zh: "比賽" }, { en: "continue", zh: "繼續" }, { en: "contract", zh: "合約；訂立" },
+      { en: "contrast", zh: "對比" }, { en: "contribute", zh: "貢獻；捐助" }, { en: "contribution", zh: "貢獻；捐獻" }, { en: "convenience", zh: "方便；便利設施" },
+      { en: "convenient", zh: "方便的" }, { en: "convey", zh: "傳達；運輸" }, { en: "convince", zh: "使相信；說服" }, { en: "convinced", zh: "確信的" },
+      { en: "convincing", zh: "令人信服的" }, { en: "cooperate", zh: "合作" }, { en: "cooperation", zh: "合作" }, { en: "cooperative", zh: "合作的" },
+      { en: "cope", zh: "競爭；妥善處理" }, { en: "correspond", zh: "通信；符合" }, { en: "corrupt", zh: "腐敗的；貪污的" }, { en: "count", zh: "計算；依賴；指望" },
+      { en: "courage", zh: "勇氣" }, { en: "course", zh: "課程；過程；方法" }, { en: "courteous", zh: "有禮貌的" }, { en: "courtesy", zh: "禮貌；有禮的舉止" },
+      { en: "coward", zh: "懦夫；懦弱的" }, { en: "crash", zh: "墜毀；撞擊；失事" }, { en: "create", zh: "創造" }, { en: "creative", zh: "有創造力的" },
+      { en: "creature", zh: "生物" }, { en: "crew", zh: "全體工作人員" }, { en: "crime", zh: "罪行；犯罪活動" }, { en: "criminal", zh: "罪犯；犯罪的" },
+      { en: "crisis", zh: "危機" }, { en: "critic", zh: "評論家" }, { en: "critical", zh: "批評（判）的；關鍵性的" }, { en: "criticism", zh: "批評；評論" },
+      { en: "criticize", zh: "批評" }, { en: "crowd", zh: "群眾；擁擠" }, { en: "crush", zh: "壓碎；擠壓" }, { en: "cultivate", zh: "培養；耕作" },
+      { en: "culture", zh: "文化；教養" }, { en: "cure", zh: "治療；治癒" }, { en: "curiosity", zh: "好奇心" }, { en: "curious", zh: "好奇的" },
+      { en: "custom", zh: "習俗" }, { en: "customer", zh: "顧客" }, { en: "cycle", zh: "循環；週期" },
+      { en: "factor", zh: "因素；代理人" }, { en: "fail", zh: "失敗；不及格" }, { en: "failure", zh: "失敗" }, { en: "faith", zh: "信念；諾言" },
+      { en: "faithful", zh: "忠實的；忠誠的" }, { en: "false", zh: "錯誤的" }, { en: "familiar", zh: "熟悉的" }, { en: "fascinate", zh: "使著迷；使迷惑" },
+      { en: "fashion", zh: "流行；時尚；風氣" }, { en: "fashionable", zh: "流行的" }, { en: "fatal", zh: "致命的" }, { en: "favor", zh: "恩惠；贊同；喜愛；偏袒" },
+      { en: "favorable", zh: "有利的；適合的" }, { en: "favorite", zh: "最喜愛的；特別喜愛的" }, { en: "fear", zh: "恐懼；害怕" }, { en: "feature", zh: "特色；特徵；容貌" },
+      { en: "fiction", zh: "小說；虛構的事" }, { en: "fierce", zh: "兇猛的；猛烈的" }, { en: "figure", zh: "數字；人物；計算" }, { en: "final", zh: "最後的" },
+      { en: "finance", zh: "財務；提供資金" }, { en: "financial", zh: "財政的；金融的" }, { en: "finger", zh: "手指；指出" }, { en: "firm", zh: "堅定的；使穩固" },
+      { en: "flash", zh: "閃光；閃爍；掠過；閃過" }, { en: "flatter", zh: "諂媚；奉承" }, { en: "flavor", zh: "口味；味道；調味料" }, { en: "flight", zh: "飛（班）機；航程" },
+      { en: "flock", zh: "聚集；群" }, { en: "flood", zh: "水災；洪水；淹沒使氾濫" }, { en: "force", zh: "力量；武力；強迫" }, { en: "forecast", zh: "預測；預報" },
+      { en: "foreign", zh: "外國的" }, { en: "fortunate", zh: "幸運的" }, { en: "fortune", zh: "（好）運氣；財富" }, { en: "foundation", zh: "建立；地基；基金會" },
+      { en: "fountain", zh: "噴泉" }, { en: "fragrance", zh: "香氣；芬芳" }, { en: "freedom", zh: "自由；獨立自主" }, { en: "frequent", zh: "經常的" },
+      { en: "frequently", zh: "經常地" }, { en: "friendly", zh: "友善的" }, { en: "frustrated", zh: "挫折的；沮喪的" }, { en: "frustration", zh: "挫折；沮喪" },
+      { en: "fulfill", zh: "實現" }, { en: "function", zh: "功能；作用" }, { en: "fundamental", zh: "基本的" }, { en: "funeral", zh: "葬禮；葬儀" },
+      { en: "furnish", zh: "裝置家具；裝備；供給" }, { en: "furniture", zh: "家具" }, { en: "furthermore", zh: "此外" },
+      { en: "gain", zh: "獲得；獲利" }, { en: "general", zh: "一般的；普遍的" }, { en: "generally", zh: "一般地；大體上" }, { en: "generation", zh: "世代；產生" },
+      { en: "generosity", zh: "慷慨" }, { en: "generous", zh: "慷慨的；大方的" }, { en: "genius", zh: "天才；天賦" }, { en: "genuine", zh: "真正的；真誠的" },
+      { en: "geography", zh: "地理學" }, { en: "gesture", zh: "手勢；做手勢" }, { en: "giant", zh: "巨人；巨大的" }, { en: "glance", zh: "看一眼；一瞥" },
+      { en: "glorious", zh: "光榮的；偉大的；輝煌的" }, { en: "goal", zh: "目標" }, { en: "gossip", zh: "說閒話；閒話；流言蜚語" }, { en: "government", zh: "政府；政體" },
+      { en: "governor", zh: "州長；主管" }, { en: "graceful", zh: "優雅的；優美的" }, { en: "graduate", zh: "畢業；大學畢業生" }, { en: "graduation", zh: "畢業；畢業典禮" },
+      { en: "grasp", zh: "抓住；緊握" }, { en: "grateful", zh: "感激的" }, { en: "gratitude", zh: "感謝" }, { en: "greed", zh: "貪婪" },
+      { en: "greedy", zh: "貪婪的" }, { en: "grief", zh: "悲傷；不幸" }, { en: "grieve", zh: "使悲傷" }, { en: "grocery", zh: "食品雜貨（店）" },
+      { en: "growth", zh: "成長；發展" }, { en: "guarantee", zh: "保證；擔保" }, { en: "guilt", zh: "有罪；犯罪" }, { en: "guilty", zh: "有罪的；內疚的" },
+      { en: "gymnasium", zh: "體育館 (=gym)" },
+      { en: "handy", zh: "便利的；靈巧的；手邊的" }, { en: "handicapped", zh: "殘障的" }, { en: "handle", zh: "處理；觸摸；柄；把手" }, { en: "happiness", zh: "快樂" },
+      { en: "hardly", zh: "幾乎不" }, { en: "hardship", zh: "艱難" }, { en: "harm", zh: "傷害；損害" }, { en: "harmful", zh: "有害的" },
+      { en: "harmony", zh: "和諧；協調" }, { en: "haunted", zh: "鬧鬼的" }, { en: "heal", zh: "痊癒；治癒" }, { en: "health", zh: "健康" },
+      { en: "height", zh: "高度" }, { en: "heritage", zh: "遺產" }, { en: "hesitate", zh: "猶豫；遲疑" }, { en: "historical", zh: "歷史的" },
+      { en: "history", zh: "歷史" }, { en: "hollow", zh: "中空的；使…變空" }, { en: "honesty", zh: "誠實" }, { en: "honor", zh: "光榮；榮譽；使…增光" },
+      { en: "horizon", zh: "地平線；眼界；領域" }, { en: "horrible", zh: "可怕的" }, { en: "horror", zh: "恐怖" }, { en: "hospitality", zh: "好客；慇懃" },
+      { en: "host", zh: "主人" }, { en: "human", zh: "人類；人類的" }, { en: "humanity", zh: "人性；人類；人文學科" }, { en: "humble", zh: "謙虛的；簡陋的" },
+      { en: "humid", zh: "潮濕的" }, { en: "humorous", zh: "幽默的" }, { en: "hypothesis", zh: "假設" },
+      { en: "jail", zh: "監獄（牢）；拘留所" }, { en: "jealous", zh: "嫉妒的" }, { en: "jealousy", zh: "嫉妒" }, { en: "jewel", zh: "珠寶" },
+      { en: "join", zh: "參加" }, { en: "journey", zh: "旅行；旅程" }, { en: "judge", zh: "判斷；法官" }, { en: "judgment", zh: "判斷" },
+      { en: "justice", zh: "正義；公平" },
+      { en: "keen", zh: "激烈的；渴望的" }, { en: "kidnap", zh: "綁架" }, { en: "kneel", zh: "跪下", mask: "k_e_l" }, { en: "knowledge", zh: "知識" },
+      { en: "labor", zh: "勞工" }, { en: "laboratory", zh: "實驗室" }, { en: "lack", zh: "缺乏（少）；缺少" }, { en: "language", zh: "語言" },
+      { en: "lantern", zh: "燈籠；街燈" }, { en: "laugh", zh: "笑" }, { en: "launch", zh: "發射；投擲；展開" }, { en: "lawyer", zh: "律師" },
+      { en: "lecture", zh: "演講；授課" }, { en: "legal", zh: "合法的；法律上的" }, { en: "leisure", zh: "空閒" }, { en: "level", zh: "水平；高度；層；水準" },
+      { en: "liberal", zh: "心胸寬大的；自由主義的" }, { en: "liberty", zh: "自由" }, { en: "library", zh: "圖書館" }, { en: "license", zh: "許可；執照" },
+      { en: "likely", zh: "可能的" }, { en: "likewise", zh: "同樣地" }, { en: "limit", zh: "限制；極限" }, { en: "literature", zh: "文學" },
+      { en: "litter", zh: "亂丟垃圾；雜物；垃圾" }, { en: "loan", zh: "貸款；借出" }, { en: "local", zh: "當地的；地方性的" }, { en: "locate", zh: "位於；找出…的位置" },
+      { en: "location", zh: "位置；選定地點" }, { en: "loose", zh: "鬆散的；鬆開" }, { en: "loyalty", zh: "忠實；忠誠" }, { en: "luxurious", zh: "豪華的；奢侈的" },
+      { en: "luxury", zh: "豪華；奢侈" },
+      { en: "machine", zh: "機器" }, { en: "magnificent", zh: "雄偉的；壯麗的；華麗的" }, { en: "maintain", zh: "維持" }, { en: "major", zh: "主要的；主修" },
+      { en: "majority", zh: "大多數" }, { en: "manage", zh: "管理；經營" }, { en: "manner", zh: "方式（法）；態度" }, { en: "manufacture", zh: "製造；製造業" },
+      { en: "marriage", zh: "婚姻；結婚" }, { en: "marry", zh: "結婚；娶；嫁" }, { en: "marvelous", zh: "令人驚嘆的；不可思議的；奇妙的" }, { en: "mass", zh: "大量的；大量" },
+      { en: "master", zh: "精通；主人；雇主" }, { en: "match", zh: "搭配；比賽；競賽" }, { en: "material", zh: "原料；材料" }, { en: "math", zh: "數學" },
+      { en: "mature", zh: "成熟的" }, { en: "mean", zh: "表示…的意思；吝嗇的；下流的" }, { en: "means", zh: "手段；方法" }, { en: "measure", zh: "測量；步驟；限度" },
+      { en: "medical", zh: "醫學的" }, { en: "melt", zh: "融化" }, { en: "memorize", zh: "背誦；熟記；記憶" }, { en: "memory", zh: "記憶；記憶力" },
+      { en: "mental", zh: "心理的；精神的" }, { en: "mention", zh: "提到；提及" }, { en: "merchant", zh: "商人" }, { en: "merely", zh: "僅僅" },
+      { en: "message", zh: "訊息；消息" }, { en: "method", zh: "方法" }, { en: "microscope", zh: "顯微鏡" }, { en: "military", zh: "軍事的；軍用的；軍隊" },
+      { en: "millionaire", zh: "百萬富翁" }, { en: "miracle", zh: "奇蹟" }, { en: "miserable", zh: "悲慘的；不幸的" }, { en: "misery", zh: "悲慘；不幸" },
+      { en: "misfortune", zh: "不幸；壞運氣" }, { en: "mission", zh: "任務；使節團；使命" }, { en: "model", zh: "模型；模範" }, { en: "modern", zh: "現代的" },
+      { en: "modest", zh: "謙虛的" }, { en: "modesty", zh: "謙虛；謹慎；有禮貌" }, { en: "moment", zh: "片刻" }, { en: "monument", zh: "紀念碑；紀念館" },
+      { en: "moral", zh: "道德的；道德；教訓" }, { en: "moreover", zh: "此外；而且" }, { en: "mortal", zh: "致命的；凡人的" }, { en: "move", zh: "使移動；使感動" },
+      { en: "multiply", zh: "繁殖；增加" }, { en: "museum", zh: "博物館" }, { en: "mutual", zh: "相互的；共同的" }, { en: "mysterious", zh: "神秘的" },
+      { en: "mystery", zh: "謎；神秘的事物" },
+      { en: "namely", zh: "也就是說" }, { en: "nation", zh: "國家；民族" }, { en: "national", zh: "全國的；國家的" }, { en: "native", zh: "本地的；本國的" },
+      { en: "natural", zh: "自然的" }, { en: "nature", zh: "自然；天性" }, { en: "naughty", zh: "頑皮的" }, { en: "nearly", zh: "幾乎" },
+      { en: "necessarily", zh: "必要地；必然地" }, { en: "necessary", zh: "必要的" }, { en: "necessity", zh: "必要的；必要；必需品" }, { en: "negative", zh: "負面的；否定的；消極的" },
+      { en: "neglect", zh: "疏忽；忽視" }, { en: "neighbor", zh: "鄰居" }, { en: "nervous", zh: "緊張的" }, { en: "neutral", zh: "中立的" },
+      { en: "nevertheless", zh: "然而；仍然" }, { en: "nod", zh: "點頭；打瞌睡" }, { en: "nonsense", zh: "胡說八道" }, { en: "normal", zh: "正常的" },
+      { en: "notice", zh: "公告；注意；通知" }, { en: "notorious", zh: "惡名昭彰的" }, { en: "nuclear", zh: "核子的；核心的" }, { en: "numerous", zh: "非常多的" },
+      { en: "nutrition", zh: "營養；營養學" },
+      { en: "obedient", zh: "服從的；孝順的" }, { en: "object", zh: "反對；物體；目標" }, { en: "objective", zh: "客觀的；目的" }, { en: "observe", zh: "觀察" },
+      { en: "observer", zh: "觀察員；觀察者" }, { en: "obstacle", zh: "阻礙" }, { en: "obstinate", zh: "固執的；不屈服的；頑強的" }, { en: "obtain", zh: "獲得" },
+      { en: "obvious", zh: "明顯的" }, { en: "obviously", zh: "明顯地" }, { en: "occasion", zh: "場合；機會" }, { en: "occasional", zh: "偶然的" },
+      { en: "occupy", zh: "佔據" }, { en: "occur", zh: "發生" }, { en: "occurrence", zh: "事件；發生" }, { en: "offend", zh: "冒犯；觸怒" },
+      { en: "offense", zh: "犯罪；冒犯；觸怒" }, { en: "offensive", zh: "無禮的；不愉快的" }, { en: "offer", zh: "提議；提供" }, { en: "official", zh: "公務員；官員；官方的" },
+      { en: "omit", zh: "遺漏；省略；刪掉" }, { en: "operate", zh: "操作" }, { en: "operation", zh: "手術；運轉" }, { en: "opinion", zh: "意見" },
+      { en: "opponent", zh: "對手；反對者" }, { en: "opportunity", zh: "機會" }, { en: "oppose", zh: "反對" }, { en: "opposite", zh: "相反的" },
+      { en: "opposition", zh: "反對" }, { en: "optimistic", zh: "樂觀的；有信心的" }, { en: "option", zh: "選擇；選擇權" }, { en: "ordinary", zh: "普通的；平凡的" },
+      { en: "organ", zh: "器官" }, { en: "organic", zh: "有機的" }, { en: "organization", zh: "組織；團體" }, { en: "organize", zh: "組織" },
+      { en: "origin", zh: "起源；由來" }, { en: "original", zh: "最初的；原創的；原著" }, { en: "originally", zh: "原本；起初" }, { en: "originality", zh: "創意；創新；創造力" },
+      { en: "orphan", zh: "孤兒" }, { en: "otherwise", zh: "否則；除此之外" }, { en: "outcome", zh: "結果" }, { en: "outline", zh: "大綱；外形；輪廓" },
+      { en: "outstanding", zh: "傑出的" }, { en: "overcome", zh: "克服；打敗" }, { en: "owner", zh: "擁有者" },
+      { en: "qualification", zh: "資格" }, { en: "qualified", zh: "有資格的；能勝任的；有條件的" }, { en: "qualify", zh: "使合格；使具有資格" }, { en: "quality", zh: "品質；質量" },
+      { en: "quantity", zh: "（數）量；總額" }, { en: "quest", zh: "尋求；探索" }, { en: "question", zh: "問題；詢問" }, { en: "quit", zh: "戒除；停止" },
+      { en: "quote", zh: "引用；引用句" },
+      { en: "uniform", zh: "制服；相同的" }, { en: "united", zh: "結合；合併" }, { en: "unique", zh: "獨一無二的" }, { en: "universal", zh: "全世界的" },
+      { en: "university", zh: "大學" }, { en: "upset", zh: "不高興的；心煩的；使生氣" }, { en: "urge", zh: "催促；促使；衝動" }, { en: "urgent", zh: "緊急的" },
+      { en: "usage", zh: "用法；使用（方法）" }, { en: "utter", zh: "說出；發出聲；完全的" },
+      { en: "vacancy", zh: "空缺；空位" }, { en: "valuable", zh: "有價值的；珍貴的；貴重的" }, { en: "value", zh: "價值；估價；珍惜" }, { en: "vanish", zh: "消失" },
+      { en: "variety", zh: "多樣性；多樣化；變化" }, { en: "various", zh: "各式各樣的" }, { en: "vary", zh: "改變" }, { en: "vehicle", zh: "車輛" },
+      { en: "vendor", zh: "小販；自動販賣機" }, { en: "version", zh: "版本；說法" }, { en: "vessel", zh: "容器；船" }, { en: "victim", zh: "受害者" },
+      { en: "victor", zh: "優勝者" }, { en: "view", zh: "景色；看" }, { en: "village", zh: "村莊" }, { en: "violate", zh: "違反（背）；侵犯" },
+      { en: "violence", zh: "暴力" }, { en: "violent", zh: "暴力的；兇暴的；猛烈的" }, { en: "virtually", zh: "事實上；幾乎" }, { en: "virtue", zh: "美德" },
+      { en: "visible", zh: "看得見的" }, { en: "vision", zh: "視力" }, { en: "vital", zh: "極重要的；維持生命所必需的" }, { en: "vivid", zh: "生動的" },
+      { en: "vocabulary", zh: "字彙；詞彙" }, { en: "vocation", zh: "職業" }, { en: "volcano", zh: "火山" }, { en: "volume", zh: "音量；一冊書；數量" },
+      { en: "voluntary", zh: "自願的" }, { en: "volunteer", zh: "自願者；自願" }, { en: "vote", zh: "投票；投票權" },
+      { en: "wander", zh: "徘徊" }, { en: "warn", zh: "警告" }, { en: "waste", zh: "浪費" }, { en: "wave", zh: "波；揮動" },
+      { en: "weapon", zh: "武器" }, { en: "weed", zh: "雜草；除去；淘汰" }, { en: "weep", zh: "哭泣" }, { en: "weigh", zh: "重…；秤…的重量" },
+      { en: "weight", zh: "重量" }, { en: "welfare", zh: "福利" }, { en: "whereas", zh: "然而" }, { en: "whisper", zh: "小聲說；低語" },
+      { en: "whistle", zh: "吹口哨；鳴笛；哨子" }, { en: "wicked", zh: "邪惡的" }, { en: "willing", zh: "願意的" }, { en: "wipe", zh: "擦" },
+      { en: "wisdom", zh: "智慧" }, { en: "withdraw", zh: "撤退；縮回" }, { en: "witness", zh: "目擊者；目睹" }, { en: "wonder", zh: "想知道；好奇" },
+      { en: "worship", zh: "崇拜" }, { en: "wretched", zh: "可憐的；惡劣的；無恥的" }, { en: "wrinkle", zh: "皺紋" },
+      { en: "yard", zh: "庭院；碼" }, { en: "yield", zh: "產量；出產；讓步" },
+      { en: "zeal", zh: "熱心；渴望" }
+    ];
+
+    const KEY = "my_spell_vocab_1500_v4";
+    const THEME_KEY = "my_spell_theme_v4";
+    const LIMITS = [0, 20, 50, 100];
+    const $ = (id) => document.getElementById(id);
+
+    const S = {
+      words: [], q: [], tot: 0, cur: null,
+      sc: 0, strk: 0, ok: 0, errs: [],
+      lock: false, autoH: false, showH: false,
+      slots: [], tiles: [], hadE: false, useH: false,
+      cfm: null, cfmT: null, limitIdx: 0, timer: null
+    };
+
+    const shuf = (a) => {
+      const r = a.slice();
+      for (let i = r.length - 1; i > 0; i--) {
+        const j = Math.floor(Math.random() * (i + 1));
+        [r[i], r[j]] = [r[j], r[i]];
+      }
+      return r;
+    };
+
+    const esc = (t) => String(t).replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
+
+    let tt, actx = null;
+    const toast = (m) => {
+      $("toastEl").textContent = m;
+      $("toastEl").classList.add("show");
+      clearTimeout(tt);
+      tt = setTimeout(() => $("toastEl").classList.remove("show"), 2000);
+    };
+
+    const speak = (w) => {
+      try {
+        if ("speechSynthesis" in window && typeof SpeechSynthesisUtterance !== "undefined" && w) {
+          window.speechSynthesis.cancel();
+          const u = new SpeechSynthesisUtterance(w);
+          u.lang = "en-US";
+          u.rate = 0.95;
+          window.speechSynthesis.speak(u);
+        }
+      } catch (e) {}
+    };
+
+    const beep = (f, d) => {
+      try {
+        const C = window.AudioContext || window.webkitAudioContext;
+        if (!actx && C) actx = new C();
+        if (!actx) return;
+        if (actx.state === "suspended") actx.resume();
+        const o = actx.createOscillator(), g = actx.createGain();
+        o.connect(g);
+        g.connect(actx.destination);
+        o.frequency.value = f;
+        g.gain.setValueAtTime(0.08, actx.currentTime);
+        g.gain.exponentialRampToValueAtTime(0.001, actx.currentTime + d);
+        o.start();
+        o.stop(actx.currentTime + d);
+      } catch (e) {}
+    };
+
+    const clean = (a) => Array.isArray(a)
+      ? a.filter((x) => x && x.en && x.zh && /[a-zA-Z]/.test(String(x.en))).map((x) =>
+          x.mask && String(x.mask).includes("_")
+            ? { en: String(x.en).trim(), zh: String(x.zh).trim(), mask: String(x.mask).trim() }
+            : { en: String(x.en).trim(), zh: String(x.zh).trim() }
+        )
+      : [];
+
+    const syncThemeColor = (isLight) => {
+      const m = document.querySelector('meta[name="theme-color"]');
+      if (m) m.setAttribute("content", isLight ? "#f1f5f9" : "#0b0d14");
+    };
+
+    const save = () => { try { localStorage.setItem(KEY, JSON.stringify(S.words)); } catch (e) {} };
+    const load = () => {
+      try {
+        const r = localStorage.getItem(KEY);
+        if (r !== null) { S.words = clean(JSON.parse(r)); return; }
+      } catch (e) {}
+      S.words = clean(MY_WORDS);
+    };
+
+    function updateTop() {
+      $("scoreEl").textContent = S.sc;
+      $("streakEl").innerHTML = S.strk >= 2 ? '<span class="strk">🔥 連對 ' + S.strk + "</span>" : "";
+      $("autoHintBtn").textContent = S.autoH ? "提示：自動顯示" : "提示：按了才顯示";
+      const lim = LIMITS[S.limitIdx];
+      $("limitBtn").textContent = lim ? "題數：" + lim + "題" : "題數：全部";
+    }
+
+    function updateHint() {
+      $("hintText").classList.toggle("show", S.showH);
+      $("hintBtn").textContent = S.showH ? "🙈 隱藏提示" : "💡 點擊顯示提示";
+    }
+
+    function startRound(list, ignoreLimit) {
+      clearTimeout(S.timer);
+      const src = list || S.words;
+      if (!src.length) {
+        $("quizBox").style.display = "flex";
+        $("resultBox").classList.remove("show");
+        $("slotsEl").innerHTML = "";
+        $("tilesEl").innerHTML = "";
+        $("ansBar").className = "ans";
+        $("ansText").textContent = "🔒 Ans：尚未有題目";
+        $("msgEl").className = "msg";
+        $("msgEl").textContent = "請點右上角「✏️ 填單字」新增！";
+        $("remainEl").textContent = "0";
+        $("barEl").style.width = "0%";
+        return;
+      }
+      let deck = shuf(src);
+      const lim = LIMITS[S.limitIdx];
+      if (!ignoreLimit && lim > 0 && deck.length > lim) deck = deck.slice(0, lim);
+
+      S.q = deck; S.tot = S.q.length;
+      S.sc = 0; S.strk = 0; S.ok = 0; S.errs = []; S.lock = false;
+      $("resultBox").classList.remove("show");
+      $("quizBox").style.display = "flex";
+      updateTop();
+      nextWord();
+    }
+
+    function nextWord() {
+      clearTimeout(S.timer);
+      if (!S.q.length) return showResult();
+      S.lock = false;
+      S.cur = S.q.shift();
+      S.hadE = false;
+      S.useH = false;
+
+      $("barEl").style.width = Math.round(((S.tot - S.q.length - 1) / S.tot) * 100) + "%";
+      $("remainEl").textContent = S.q.length + 1;
+      $("ansBar").className = "ans";
+      $("ansText").textContent = "🔒 Ans：不顯示";
+      $("hintText").textContent = "提示：" + S.cur.zh;
+      S.showH = S.autoH;
+      updateHint();
+
+      const cs = Array.from(S.cur.en), bl = new Set();
+      if (S.cur.mask && S.cur.mask.length === cs.length) {
+        Array.from(S.cur.mask).forEach((c, i) => {
+          if (c === "_" && /[a-zA-Z]/.test(cs[i])) bl.add(i);
+        });
+      }
+      if (!bl.size) {
+        const ix = cs.map((c, i) => /[a-zA-Z]/.test(c) ? i : -1).filter((i) => i >= 0);
+        if (ix.length === 0) {
+          return nextWord();
+        } else if (ix.length <= 2) {
+          bl.add(ix[ix.length - 1]);
+        } else if (ix.length === 5) {
+          bl.add(ix[1]); bl.add(ix[3]);
+        } else {
+          const n = Math.max(1, Math.min(5, Math.round(ix.length * 0.45)));
+          const mid = ix.slice(1, -1);
+          shuf(mid.length >= n ? mid : ix).slice(0, n).forEach((i) => bl.add(i));
+        }
+      }
+
+      S.slots = cs.map((ch, i) => ({ ch, blk: bl.has(i), val: "", tid: null, hnt: false, st: "" }));
+
+      const miss = S.slots.filter((x) => x.blk).map((x) => x.ch.toLowerCase());
+      const abc = "abcdefghijklmnopqrstuvwxyz";
+      const ext = Array.from({ length: Math.min(4, Math.max(3, 8 - miss.length)) }, () => abc[Math.floor(Math.random() * 26)]);
+      S.tiles = shuf(miss.concat(ext)).map((ch, i) => ({ id: "t" + i, ch, used: false }));
+
+      $("msgEl").className = "msg";
+      $("msgEl").textContent = "點下方字母或用鍵盤拼出單字！";
+      drawBoard();
+    }
+
+    function drawBoard() {
+      const fst = S.slots.findIndex((x) => x.blk && !x.val && !x.hnt);
+      const len = S.slots.length;
+      $("slotsEl").className = "slots" + (len >= 13 ? " xs" : len >= 9 ? " sm" : "");
+      $("slotsEl").innerHTML = "";
+
+      S.slots.forEach((s, i) => {
+        if (s.ch === " ") {
+          const d = document.createElement("div");
+          d.className = "spc";
+          $("slotsEl").appendChild(d);
+          return;
+        }
+        const b = document.createElement("button");
+        b.type = "button";
+        b.className = "slot";
+        if (!s.blk) {
+          b.disabled = true; b.classList.add("fix"); b.textContent = s.ch;
+        } else if (s.hnt) {
+          b.disabled = true; b.classList.add("hnt"); b.textContent = s.ch;
+        } else if (s.st) {
+          b.disabled = true; b.classList.add(s.st); b.textContent = s.val;
+        } else if (s.val) {
+          b.classList.add("fil"); b.textContent = s.val;
+          b.onclick = () => clrSlot(i);
+        } else {
+          b.disabled = true; b.classList.add("blk");
+          if (i === fst) b.classList.add("act");
+          b.textContent = "_";
+        }
+        $("slotsEl").appendChild(b);
+      });
+
+      $("tilesEl").innerHTML = "";
+      S.tiles.forEach((t) => {
+        const b = document.createElement("button");
+        b.type = "button";
+        b.className = "tile" + (t.used ? " used" : "");
+        b.disabled = t.used || S.lock;
+        b.textContent = t.ch;
+        b.onclick = () => pickTile(t.id);
+        $("tilesEl").appendChild(b);
+      });
+    }
+
+    function pickTile(tid) {
+      if (S.lock) return;
+      const si = S.slots.findIndex((x) => x.blk && !x.val && !x.hnt);
+      if (si < 0) return;
+      const tile = S.tiles.find((t) => t.id === tid && !t.used);
+      if (!tile) return;
+
+      tile.used = true;
+      S.slots[si].val = tile.ch;
+      S.slots[si].tid = tile.id;
+      beep(520, 0.05);
+      drawBoard();
+
+      if (S.slots.every((x) => !x.blk || x.hnt || x.val)) {
+        checkAnswer();
+      }
+    }
+
+    function clrSlot(idx) {
+      if (S.lock) return;
+      const s = S.slots[idx];
+      if (!s || !s.blk || s.hnt || s.st || !s.val) return;
+      const tile = S.tiles.find((t) => t.id === s.tid);
+      if (tile) tile.used = false;
+      s.val = "";
+      s.tid = null;
+      beep(360, 0.05);
+      drawBoard();
+    }
+
+    function recordErr() {
+      if (!S.hadE) {
+        S.hadE = true;
+        if (!S.errs.some((w) => w.en === S.cur.en)) S.errs.push(S.cur);
+      }
+    }
+
+    function checkAnswer() {
+      const allRight = S.slots.every((s) => !s.blk || s.hnt || s.val.toLowerCase() === s.ch.toLowerCase());
+      if (allRight) {
+        S.lock = true;
+        S.slots.forEach((s) => { if (s.blk && !s.hnt) s.st = "ok"; });
+
+        if (!S.hadE && !S.useH) {
+          S.strk++;
+          S.ok++;
+          S.sc += 10 + Math.min((S.strk - 1) * 2, 10);
+        } else if (!S.hadE && S.useH) {
+          S.strk = 0;
+          S.ok++;
+          S.sc += 5;
+        } else {
+          S.strk = 0;
+        }
+
+        $("ansBar").className = "ans ok";
+        $("ansText").textContent = "✅ " + S.cur.en + "（" + S.cur.zh + "）";
+        $("msgEl").className = "msg ok";
+        $("msgEl").textContent = "🎉 太棒了！拼對了！";
+        updateTop();
+        drawBoard();
+        beep(780, 0.09);
+        setTimeout(() => beep(1040, 0.14), 85);
+        speak(S.cur.en);
+
+        S.timer = setTimeout(() => nextWord(), 1200);
+      } else {
+        S.lock = true;
+        S.strk = 0;
+        recordErr();
+
+        S.slots.forEach((s) => {
+          if (s.blk && !s.hnt) {
+            s.st = s.val.toLowerCase() === s.ch.toLowerCase() ? "ok" : "err";
+          }
+        });
+
+        $("msgEl").className = "msg err";
+        $("msgEl").textContent = "❌ 紅色格子拼錯囉，再試一次！";
+        updateTop();
+        drawBoard();
+        beep(220, 0.18);
+
+        S.timer = setTimeout(() => {
+          S.slots.forEach((s) => {
+            if (s.blk && !s.hnt) {
+              if (s.st === "err") {
+                const tile = S.tiles.find((t) => t.id === s.tid);
+                if (tile) tile.used = false;
+                s.val = "";
+                s.tid = null;
+              }
+              s.st = "";
+            }
+          });
+          S.lock = false;
+          drawBoard();
+        }, 720);
+      }
+    }
+
+    function hintOneLetter() {
+      if (S.lock || !S.cur) return;
+      const si = S.slots.findIndex((x) => x.blk && !x.val && !x.hnt);
+      if (si < 0) return;
+
+      const target = S.slots[si].ch.toLowerCase();
+      let tile = S.tiles.find((t) => !t.used && t.ch === target);
+      if (tile) {
+        tile.used = true;
+      } else {
+        const wrongIdx = S.slots.findIndex((x, i) => i !== si && x.blk && !x.hnt && x.val.toLowerCase() === target && x.ch.toLowerCase() !== target);
+        if (wrongIdx >= 0) {
+          S.slots[wrongIdx].val = "";
+          S.slots[wrongIdx].tid = null;
+        }
+      }
+
+      S.slots[si].hnt = true;
+      S.slots[si].val = S.slots[si].ch;
+      S.useH = true;
+      $("msgEl").className = "msg hnt";
+      $("msgEl").textContent = "✨ 已幫你填入一個提示字母！";
+      beep(660, 0.08);
+      drawBoard();
+
+      if (S.slots.every((x) => !x.blk || x.hnt || x.val)) {
+        checkAnswer();
+      }
+    }
+
+    function giveUpWord() {
+      if (S.lock || !S.cur) return;
+      S.lock = true;
+      S.strk = 0;
+      recordErr();
+
+      S.slots.forEach((s) => {
+        if (s.blk && !s.hnt) {
+          s.val = s.ch;
+          s.st = "err";
+        }
+      });
+
+      S.showH = true;
+      updateHint();
+      $("ansBar").className = "ans err";
+      $("ansText").textContent = "👀 " + S.cur.en + "（" + S.cur.zh + "）";
+      $("msgEl").className = "msg err";
+      $("msgEl").textContent = "已顯示答案，記起來後馬上進入下一題…";
+      updateTop();
+      drawBoard();
+      beep(240, 0.2);
+      speak(S.cur.en);
+
+      S.timer = setTimeout(() => nextWord(), 1850);
+    }
+
+    function showResult() {
+      $("barEl").style.width = "100%";
+      $("remainEl").textContent = "0";
+      $("quizBox").style.display = "none";
+      $("resultBox").classList.add("show");
+
+      const acc = S.tot ? Math.round((S.ok / S.tot) * 100) : 100;
+      $("rScore").textContent = S.sc;
+      $("rAcc").textContent = acc + "%";
+      $("rErr").textContent = S.errs.length;
+
+      if (S.errs.length) {
+        $("retryErrBtn").style.display = "block";
+        $("errList").innerHTML =
+          '<div style="font-size:13px;color:var(--mut);text-align:left;margin-bottom:6px">點單字可重聽發音：</div>' +
+          '<div class="mlist">' +
+          S.errs.map((w) =>
+            '<div class="mrow" data-en="' + esc(w.en) + '"><strong>' + esc(w.en) + '</strong><span style="color:var(--mut)">' + esc(w.zh) + "</span></div>"
+          ).join("") +
+          "</div>";
+      } else {
+        $("retryErrBtn").style.display = "none";
+        $("errList").innerHTML = '<div style="padding:14px;color:var(--grn);font-weight:700">💯 太強了！全部一次拼對！</div>';
+      }
+      beep(880, 0.12);
+      setTimeout(() => beep(1174, 0.2), 110);
+    }
+
+    function renderWordList() {
+      $("cntEl").textContent = S.words.length;
+      const kw = ($("searchInp").value || "").trim().toLowerCase();
+      const items = [];
+      S.words.forEach((w, idx) => {
+        if (!kw || w.en.toLowerCase().includes(kw) || w.zh.toLowerCase().includes(kw)) {
+          items.push({ w, idx });
+        }
+      });
+
+      if (!items.length) {
+        $("wordList").innerHTML = '<div style="text-align:center;color:var(--mut);padding:18px;font-size:13px">沒有符合的單字</div>';
+        return;
+      }
+
+      const limitShow = 200;
+      const shown = items.slice(0, limitShow);
+      let html = shown.map(({ w, idx }) =>
+        '<div class="wi">' +
+          '<div class="wi-txt"><strong>' + esc(w.en) + (w.mask ? ' <small style="color:var(--pur)">(' + esc(w.mask) + ")</small>" : "") + "</strong><small>" + esc(w.zh) + "</small></div>" +
+          '<button type="button" data-del="' + idx + '" title="刪除此字">✕</button>' +
+        "</div>"
+      ).join("");
+
+      if (items.length > limitShow) {
+        html += '<div style="text-align:center;color:var(--mut);padding:8px;font-size:12px">僅顯示前 ' + limitShow + " 筆（共 " + items.length + " 筆），可用上方搜尋快速找到單字</div>";
+      }
+      $("wordList").innerHTML = html;
+    }
+
+    function resetConfirmUI() {
+      S.cfm = null;
+      clearTimeout(S.cfmT);
+      $("clearBtn").textContent = "清空全部";
+      $("resetBtn").textContent = "🔄 還原內建 710 個印刷單字";
+    }
+
+    function parseBatch(txt) {
+      const out = [];
+      String(txt || "").split(/\r?\n/).forEach((line) => {
+        const s = line.trim();
+        if (!s) return;
+        const parts = s.split(/[,，=\t]+/).map((p) => p.trim()).filter(Boolean);
+        if (parts.length >= 2) {
+          const item = { en: parts[0], zh: parts[1] };
+          if (parts[2] && parts[2].includes("_")) item.mask = parts[2];
+          out.push(item);
+        }
+      });
+      return clean(out);
+    }
+
+    function bindEvents() {
+      $("themeBtn").onclick = () => {
+        const isLight = document.body.classList.toggle("light");
+        $("themeBtn").textContent = isLight ? "🌙" : "☀️";
+        syncThemeColor(isLight);
+        try { localStorage.setItem(THEME_KEY, isLight ? "light" : "dark"); } catch (e) {}
+      };
+
+      $("hintBtn").onclick = () => { S.showH = !S.showH; updateHint(); };
+      $("speakBtn").onclick = () => { if (S.cur) speak(S.cur.en); };
+
+      $("backBtn").onclick = () => {
+        if (S.lock) return;
+        for (let i = S.slots.length - 1; i >= 0; i--) {
+          if (S.slots[i].blk && !S.slots[i].hnt && S.slots[i].val) {
+            clrSlot(i);
+            break;
+          }
+        }
+      };
+      $("letterBtn").onclick = hintOneLetter;
+      $("giveUpBtn").onclick = giveUpWord;
+
+      $("errList").onclick = (e) => {
+        const row = e.target.closest(".mrow");
+        if (row && row.dataset.en) speak(row.dataset.en);
+      };
+      $("retryErrBtn").onclick = () => startRound(S.errs.slice(), true);
+      $("replayBtn").onclick = () => startRound();
+
+      $("limitBtn").onclick = () => {
+        S.limitIdx = (S.limitIdx + 1) % LIMITS.length;
+        updateTop();
+        startRound();
+        const lim = LIMITS[S.limitIdx];
+        toast(lim ? "已切換為每回抽考 " + lim + " 題" : "已切換為測驗全部 " + S.words.length + " 題");
+      };
+      $("autoHintBtn").onclick = () => {
+        S.autoH = !S.autoH;
+        S.showH = S.autoH;
+        updateTop();
+        updateHint();
+      };
+      $("restartBtn").onclick = () => startRound();
+
+      $("openMgr").onclick = () => {
+        resetConfirmUI();
+        renderWordList();
+        $("mgrModal").classList.add("show");
+      };
+      $("closeMgr").onclick = () => { resetConfirmUI(); $("mgrModal").classList.remove("show"); };
+      $("doneMgr").onclick = () => {
+        resetConfirmUI();
+        $("mgrModal").classList.remove("show");
+        startRound();
+      };
+      $("mgrModal").onclick = (e) => {
+        if (e.target === $("mgrModal")) {
+          resetConfirmUI();
+          $("mgrModal").classList.remove("show");
+        }
+      };
+
+      document.querySelectorAll(".tab").forEach((btn) => {
+        btn.onclick = () => {
+          resetConfirmUI();
+          document.querySelectorAll(".tab").forEach((t) => t.classList.remove("act"));
+          document.querySelectorAll(".pnl").forEach((p) => p.classList.remove("act"));
+          btn.classList.add("act");
+          $("p-" + btn.dataset.tab).classList.add("act");
+        };
+      });
+
+      $("addForm").onsubmit = (e) => {
+        e.preventDefault();
+        const en = $("inEn").value.trim(), zh = $("inZh").value.trim(), mask = $("inMask").value.trim();
+        if (!en || !zh) return;
+        if (!/[a-zA-Z]/.test(en)) return toast("英文欄請至少輸入一個英文字母");
+        const item = mask && mask.includes("_") ? { en, zh, mask } : { en, zh };
+        S.words.unshift(item);
+        save();
+        $("inEn").value = ""; $("inZh").value = ""; $("inMask").value = "";
+        $("searchInp").value = "";
+        renderWordList();
+        toast("已加入：" + en);
+      };
+
+      $("searchInp").oninput = renderWordList;
+      $("wordList").onclick = (e) => {
+        const btn = e.target.closest("button[data-del]");
+        if (!btn) return;
+        const idx = Number(btn.dataset.del);
+        if (!Number.isNaN(idx) && S.words[idx]) {
+          const removed = S.words.splice(idx, 1)[0];
+          save();
+          renderWordList();
+          toast("已刪除：" + removed.en);
+        }
+      };
+
+      $("clearBtn").onclick = () => {
+        if (S.cfm !== "clear") {
+          resetConfirmUI();
+          S.cfm = "clear";
+          $("clearBtn").textContent = "確定清空？再點一次";
+          S.cfmT = setTimeout(resetConfirmUI, 3000);
+          return;
+        }
+        S.words = [];
+        save();
+        resetConfirmUI();
+        renderWordList();
+        toast("已清空所有單字");
+      };
+
+      $("batchAdd").onclick = () => {
+        const parsed = parseBatch($("batchTxt").value);
+        if (!parsed.length) return toast("格式不正確，請用逗號或等號分隔");
+        S.words = parsed.concat(S.words);
+        save();
+        $("batchTxt").value = "";
+        renderWordList();
+        toast("成功加入 " + parsed.length + " 個單字");
+      };
+      $("batchRep").onclick = () => {
+        const parsed = parseBatch($("batchTxt").value);
+        if (!parsed.length) return toast("格式不正確，請用逗號或等號分隔");
+        S.words = parsed;
+        save();
+        $("batchTxt").value = "";
+        renderWordList();
+        toast("已覆蓋為 " + parsed.length + " 個單字");
+      };
+
+      $("copyBtn").onclick = () => {
+        const code = "const MY_WORDS = " + JSON.stringify(S.words, null, 2) + ";";
+        $("exportBox").value = code;
+        $("exportBox").focus();
+        $("exportBox").select();
+        try {
+          const copied = document.execCommand("copy");
+          toast(copied ? "已複製 " + S.words.length + " 個單字到剪貼簿！" : "已產生資料，請手動複製下方文字");
+        } catch (e) {
+          toast("已產生資料，請手動複製下方文字");
+        }
+      };
+
+      $("resetBtn").onclick = () => {
+        if (S.cfm !== "reset") {
+          resetConfirmUI();
+          S.cfm = "reset";
+          $("resetBtn").textContent = "⚠️ 確定還原 710 字？再點一次";
+          S.cfmT = setTimeout(resetConfirmUI, 3000);
+          return;
+        }
+        S.words = clean(MY_WORDS);
+        save();
+        resetConfirmUI();
+        renderWordList();
+        toast("已還原全部 " + S.words.length + " 個內建單字！");
+      };
+
+      document.addEventListener("keydown", (e) => {
+        if ($("mgrModal").classList.contains("show") || $("resultBox").classList.contains("show") || S.lock) return;
+        if (e.ctrlKey || e.metaKey || e.altKey) return;
+        if (e.key === "Backspace") {
+          e.preventDefault();
+          $("backBtn").click();
+        } else if (/^[a-zA-Z]$/.test(e.key)) {
+          const ch = e.key.toLowerCase();
+          const tile = S.tiles.find((t) => !t.used && t.ch === ch);
+          if (tile) {
+            e.preventDefault();
+            pickTile(tile.id);
+          }
+        }
+      });
+    }
+
+    function initApp() {
+      try {
+        if (localStorage.getItem(THEME_KEY) === "light") {
+          document.body.classList.add("light");
+          $("themeBtn").textContent = "🌙";
+          syncThemeColor(true);
+        } else {
+          syncThemeColor(false);
+        }
+      } catch (e) {}
+      load();
+      bindEvents();
+      startRound();
+
+      if ("serviceWorker" in navigator) {
+        navigator.serviceWorker.register("./sw.js").catch(() => {});
+      }
+    }
+
+    if (document.readyState === "loading") {
+      document.addEventListener("DOMContentLoaded", initApp);
+    } else {
+      initApp();
+    }
+  </script>
+</body>
+</html>
+```
