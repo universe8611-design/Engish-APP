@@ -1,0 +1,8 @@
+[{
+  "relation": ["delegate_permission/common.handle_all_urls"],
+  "target": {
+    "namespace": "android_app",
+    "package_name": "com.universe8611.vocabspell",
+    "sha256_cert_fingerprints": ["79:21:9C:0A:8A:D3:2C:71:FE:19:80:80:B7:A8:CC:36:8F:AD:7C:1D:25:F1:DF:D4:74:34:D3:08:C4:FE:35:8E"]
+  }
+}]
